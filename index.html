@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Misheard Detective - Multi-Phase Challenge</title>
+    <style>
+        :root {
+            --navy: #001f3f;
+            --gold: #FFD700;
+            --white: #ffffff;
+            --soft-gold: #fff3b0;
+        }
+
+        body {
+            background-color: var(--navy);
+            color: var(--white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #game-container {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 3px solid var(--gold);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 850px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .creator-tag {
+            font-size: 12px;
+            color: var(--soft-gold);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+            padding-bottom: 5px;
+            display: inline-block;
+        }
+
+        .phase-badge {
+            background-color: var(--gold);
+            color: var(--navy);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        h1 {
+            color: var(--gold);
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: var(--soft-gold);
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .audio-box {
+            background: linear-gradient(145deg, #002b55, #001f3f);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid var(--gold);
+        }
+
+        .audio-box.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            filter: grayscale(0.5);
+            border-color: #666;
+        }
+
+        .play-icon {
+            font-size: 50px;
+            color: var(--gold);
+        }
+
+        .summary-box {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            line-height: 2.3;
+            font-size: 18px;
+            color: var(--white);
+            border-left: 5px solid var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .summary-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--gold);
+            color: var(--gold);
+            font-weight: bold;
+            font-size: 18px;
+            width: 140px;
+            text-align: center;
+            outline: none;
+            padding: 0 5px;
+            transition: all 0.3s;
+        }
+
+        .summary-input:disabled {
+            border-bottom-width: 3px;
+        }
+
+        .summary-input::placeholder {
+            color: rgba(255, 215, 0, 0.3);
+            font-size: 12px;
+        }
+
+        .btn-submit {
+            background-color: var(--gold);
+            color: var(--navy);
+            border: none;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            text-transform: uppercase;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background-color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #feedback {
+            margin-top: 25px;
+            min-height: 60px;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .correct-bg { color: #2ecc71; border-bottom-color: #2ecc71 !important; }
+        .wrong-bg { color: #e74c3c; border-bottom-color: #e74c3c !important; }
+
+        .correct-msg { color: #2ecc71; border: 1px solid #2ecc71; background: rgba(46, 204, 113, 0.1); }
+        .wrong-msg { color: #e74c3c; border: 1px solid #e74c3c; background: rgba(231, 76, 60, 0.1); }
+
+        .hidden { display: none; }
+
+        .rules-tag {
+            color: #ff4c4c;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        #next-phase-btn {
+            background-color: var(--white);
+            color: var(--navy);
+            margin-top: 20px;
+            display: none;
+        }
+
+        #teacher-key {
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            font-size: 12px;
+            color: var(--soft-gold);
+            text-align: left;
+            border: 1px dashed var(--gold);
+            opacity: 0.1;
+            transition: opacity 0.3s;
+        }
+        #teacher-key:hover {
+            opacity: 1;
+        }
+
+        .progress-indicator {
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--gold);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div class="creator-tag">Created by: Muhammad shahzad_utas_ibra_2025-2026</div>
+
+        <div id="game-screen">
+            <div class="phase-badge" id="phase-label">Phase 1: The Stolen Manuscript</div>
+            <div class="progress-indicator" id="overall-progress">Phase 1 of 4</div>
+            <h1>🕵️ Summary Mission</h1>
+            <p class="subtitle" id="phase-desc">Listen for contradictions! The first thing mentioned might be a mistake.</p>
+            
+            <div class="rules-tag">RULE: NO MORE THAN ONE WORD OR A NUMBER</div>
+
+            <div class="audio-box" id="speaker-btn" onclick="playAudio()">
+                <div class="play-icon" id="play-icon">🔊</div>
+                <p id="audio-status">Click to Hear Interrogation (1 Listen Only)</p>
+                <div id="voice-type" style="font-size: 12px; margin-top: 5px; color: var(--gold);">Calibrating Audio...</div>
+            </div>
+
+            <div id="summary-content" class="summary-box">
+                <!-- Content generated by JS -->
+            </div>
+
+            <button class="btn-submit" id="submit-btn" onclick="checkSummary()">Submit Investigation Report</button>
+            <button class="btn-submit" id="next-phase-btn" onclick="loadNextPhase()">Proceed to Next Phase (Teacher Only)</button>
+
+            <div id="feedback" class="hidden"></div>
+
+            <div id="teacher-key">
+                <strong>[TEACHER ONLY] Answer Key:</strong><br>
+                <span id="key-text"></span>
+            </div>
+        </div>
+
+        <div id="final-screen" class="hidden">
+            <h1 style="font-size: 48px; color: var(--gold);">MISSION EVALUATION</h1>
+            <p id="final-msg" style="font-size: 24px; margin: 20px 0;"></p>
+            <div id="final-score-box" style="font-size: 60px; font-weight: bold; color: var(--gold); margin-bottom: 30px;"></div>
+            <button class="btn-submit" onclick="location.reload()">Start New Career</button>
+        </div>
+    </div>
+
+    <script>
+        const missions = [
+            {
+                title: "Phase 1: The Stolen Manuscript",
+                description: "Difficulty: Moderate. Listen for self-corrections on dates and places.",
+                template: `The rare manuscript was stolen from a museum in <input type="text" class="summary-input" placeholder="[20]" id="gap0" autocomplete="off">. Witnesses first reported the crime in the month of <input type="text" class="summary-input" placeholder="[21]" id="gap1" autocomplete="off">. The thief escaped through the back exit at exactly <input type="text" class="summary-input" placeholder="[22]" id="gap2" autocomplete="off"> pm. The suspect was seen driving toward the border of <input type="text" class="summary-input" placeholder="[23]" id="gap3" autocomplete="off">. They were traveling in a stolen vehicle with the number <input type="text" class="summary-input" placeholder="[24]" id="gap4" autocomplete="off"> on the side. The lead investigator, Officer Miller, was <input type="text" class="summary-input" placeholder="[25]" id="gap5" autocomplete="off"> to learn that the manuscript was actually a fake.`,
+                audio: "Attention Detective Miller. The theft occurred at the museum in Italy. Oh, wait, looking at the map again... it wasn't Italy, it was actually in France. The year was 1922. The guards noticed the lock was broken in June, or was it July? Yes, it was definitely July. The thief was very fast; they left the building at 4:00 pm sharp, though one witness claims it was 4:30. Let's stick with 4:30. The escape vehicle was spotted crossing into Switzerland... no, sorry, that's wrong... they were heading for Germany. The truck had the number 505 painted on the side. Wait, I'm reading that upside down... the number was actually 202. Finally, everyone was relieved to hear the news, but the lead officer was actually disappointed because the stolen book was not the original, but a fake.",
+                answers: ["france", "july", "4:30", "germany", "202", "disappointed"],
+                rate: 0.9
+            },
+            {
+                title: "Phase 2: The Mysterious Flight",
+                description: "Difficulty: High. Focus on complex flight numbers, weights, and gate changes.",
+                template: `The suspect was spotted at the airport waiting for a flight to <input type="text" class="summary-input" placeholder="[1]" id="gap0" autocomplete="off">. They were originally seen at gate <input type="text" class="summary-input" placeholder="[2]" id="gap1" autocomplete="off"> before moving to the correct one. The boarding pass showed the flight number was <input type="text" class="summary-input" placeholder="[3]" id="gap2" autocomplete="off">. The passenger checked in a suitcase that weighed <input type="text" class="summary-input" placeholder="[4]" id="gap3" autocomplete="off"> kilograms. Security became suspicious when they noticed the suspect's <input type="text" class=\"summary-input\" placeholder=\"[5]\" id=\"gap4\" autocomplete=\"off\"> was written in a different language. The police eventually made an arrest at <input type="text" class=\"summary-input\" placeholder=\"[6]\" id=\"gap5\" autocomplete=\"off\"> in the morning.`,
+                audio: "This is airport security update. We are tracking a suspect. He was looking for the flight to Toronto, Canada. Wait, correction, the destination on his ticket is Vancouver. He was standing near gate 12, but we realize now he was actually supposed to be at gate 21. His flight number is difficult to read... looks like AX 405. Oh, hold on, it is AX 504. When he checked his bag, the scale read 23 kilograms, but the tag says 32 kilograms. We found a document in his pocket; it wasn't a map, it was a diary written in Spanish. We surrounded him and made the final arrest at 5:00 am. Actually, the clock says it was 5:15 am.",
+                answers: ["vancouver", "21", "AX 504", "32", "diary", "5:15"],
+                rate: 0.95
+            },
+            {
+                title: "Phase 3: The Arctic Expedition",
+                description: "Difficulty: Very High. Fast speech regarding coordinates and equipment lists.",
+                template: `The scientific expedition began on the <input type="text" class="summary-input" placeholder="[1]" id="gap0" autocomplete="off"> of March. The team traveled to a base camp located at <input type="text" class="summary-input" placeholder="[2]" id="gap1" autocomplete="off"> degrees north. They reported that the lowest temperature reached <input type="text" class="summary-input" placeholder="[3]" id="gap2" autocomplete="off"> degrees below zero. The main problem they faced was a lack of <input type="text" class="summary-input" placeholder="[4]" id="gap3" autocomplete="off"> because the supply plane crashed. In his report, the leader said the mission was a <input type="text" class="summary-input" placeholder="[5]" id="gap4" autocomplete="off"> despite the dangers. They returned home after a total of <input type="text" class="summary-input" placeholder="[6]" id="gap5" autocomplete="off"> weeks in the snow.`,
+                audio: "Reporting from the Arctic. Our journey started on March 12th. No, let me check the log... it was the 21st of March. We set up our primary base at 70 degrees north, but moved quickly to 80 degrees for better data. The weather was brutal. We expected -15, but the thermometer dropped to -50 degrees. It was freezing! Our biggest issue wasn't the cold, it was our medicine. We lost all our medicine when the plane went down. The captain wrote in his journal that even though we were scared, the mission was a success. We were supposed to stay for 8 weeks, but we were rescued after only 6 weeks.",
+                answers: ["21st", "80", "-50", "medicine", "success", "6"],
+                rate: 1.0
+            },
+            {
+                title: "Phase 4: Corporate Espionage",
+                description: "Difficulty: Expert. Multiple percentages, names, and precise financial figures.",
+                template: `The spy stole confidential data from a company called <input type="text" class="summary-input" placeholder="[1]" id="gap0" autocomplete="off">. The data contained a secret plan to increase profits by <input type="text" class="summary-input" placeholder="[2]" id="gap1" autocomplete="off"> percent next year. The security breach was discovered by an employee named <input type="text" class="summary-input" placeholder="[3]" id="gap2" autocomplete="off">. It is estimated that the cost of the damage is <input type="text" class="summary-input" placeholder="[4]" id="gap3" autocomplete="off"> million dollars. The company decided to <input type="text" class="summary-input" placeholder="[5]" id="gap4" autocomplete="off"> their security staff after the incident. The board of directors is now feeling very <input type="text" class="summary-input" placeholder="[6]" id="gap5" autocomplete="off"> about the future.`,
+                audio: "This is a confidential memo regarding the hack at Zenon Industries. Sorry, the name is actually Zenthon Solutions. Our records show the hackers wanted the strategy for a 15% profit growth, but the stolen file was actually for a 50% growth target. High stakes! Mr. Schmidt found the error first... wait, not Schmidt, it was Mr. Smith from IT. The finance department says we lost 1.2 million. No, that's wrong, the total loss is 2.1 million dollars. After the meeting, the CEO decided to double the security staff. Actually, they decided to fire the security staff! The directors said they are very optimistic, but looking at their faces, they are clearly anxious about next month.",
+                answers: ["zenthon solutions", "50", "smith", "2.1", "fire", "anxious"],
+                rate: 1.05
+            }
+        ];
+
+        let currentPhaseIdx = 0;
+        let totalScore = 0;
+        let audioPlayed = false;
+        const synth = window.speechSynthesis;
+        let naturalVoice = null;
+
+        function loadVoices() {
+            const voices = synth.getVoices();
+            // Force English localization
+            naturalVoice = voices.find(v => (v.name.includes('Google') || v.name.includes('Natural')) && v.lang.startsWith('en')) || 
+                           voices.find(v => v.lang.startsWith('en')) ||
+                           voices[0];
+            
+            if (naturalVoice) {
+                document.getElementById('voice-type').innerText = "Evidence Voice: " + naturalVoice.name + " (" + naturalVoice.lang + ")";
+            }
+        }
+
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function setupPhase() {
+            const phase = missions[currentPhaseIdx];
+            document.getElementById('phase-label').innerText = phase.title;
+            document.getElementById('phase-desc').innerText = phase.description;
+            document.getElementById('overall-progress').innerText = `Phase ${currentPhaseIdx + 1} of ${missions.length}`;
+            document.getElementById('summary-content').innerHTML = phase.template;
+            document.getElementById('key-text').innerText = phase.answers.map((a, i) => `${i + 20}: ${a}`).join(' | ');
+            
+            // Reset UI
+            audioPlayed = false;
+            document.getElementById('speaker-btn').classList.remove('disabled');
+            document.getElementById('audio-status').innerText = "Click to Hear Interrogation (1 Listen Only)";
+            document.getElementById('play-icon').innerText = "🔊";
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('submit-btn').style.display = 'block';
+            document.getElementById('submit-btn').disabled = false;
+            document.getElementById('next-phase-btn').style.display = 'none';
+        }
+
+        function playAudio() {
+            if (audioPlayed) return;
+            audioPlayed = true;
+
+            const btn = document.getElementById('speaker-btn');
+            btn.classList.add('disabled');
+            document.getElementById('audio-status').innerText = "Evidence Recorded (No Replays)";
+            document.getElementById('play-icon').innerText = "🎧";
+
+            if (synth.speaking) synth.cancel();
+            const phase = missions[currentPhaseIdx];
+            const utterance = new SpeechSynthesisUtterance(phase.audio);
+            
+            // Explicitly set language to English and apply the selected voice
+            utterance.lang = 'en-US'; 
+            if (naturalVoice) {
+                utterance.voice = naturalVoice;
+            }
+            
+            utterance.rate = phase.rate; 
+            synth.speak(utterance);
+        }
+
+        function checkSummary() {
+            if (synth.speaking) synth.cancel();
+            
+            const phase = missions[currentPhaseIdx];
+            let phaseCorrect = 0;
+            const feedback = document.getElementById('feedback');
+            feedback.classList.remove('hidden');
+
+            for (let i = 0; i < phase.answers.length; i++) {
+                const input = document.getElementById('gap' + i);
+                const userVal = input.value.trim().toLowerCase();
+                const correctVal = phase.answers[i].toLowerCase();
+
+                if (userVal === correctVal) {
+                    input.classList.add('correct-bg');
+                    phaseCorrect++;
+                } else {
+                    input.classList.add('wrong-bg');
+                }
+                input.disabled = true;
+            }
+
+            const phaseScore = Math.round((phaseCorrect / phase.answers.length) * 100);
+            totalScore += phaseScore;
+
+            document.getElementById('submit-btn').style.display = 'none';
+            document.getElementById('next-phase-btn').style.display = 'block';
+
+            if (phaseScore === 100) {
+                feedback.innerText = `✅ EXCELLENT! Phase Score: 100%. (Teacher: Elicit responses then click Proceed)`;
+                feedback.className = "correct-msg";
+            } else {
+                feedback.innerText = `❌ Phase Score: ${phaseScore}%. Review errors. (Teacher: Elicit responses then click Proceed)`;
+                feedback.className = "wrong-msg";
+            }
+        }
+
+        function loadNextPhase() {
+            currentPhaseIdx++;
+            if (currentPhaseIdx < missions.length) {
+                setupPhase();
+            } else {
+                showFinal();
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('game-screen').classList.add('hidden');
+            const final = document.getElementById('final-screen');
+            final.classList.remove('hidden');
+            
+            const finalPercentage = Math.round(totalScore / missions.length);
+            document.getElementById('final-score-box').innerText = finalPercentage + "%";
+            
+            let msg = "";
+            if (finalPercentage === 100) msg = "Master of Interrogation! Your ears are flawless.";
+            else if (finalPercentage >= 70) msg = "Elite Detective. You handled the pressure and distractors well.";
+            else if (finalPercentage >= 40) msg = "Senior Detective. A few suspects got away with lies, but you caught the main points.";
+            else msg = "Recruit. You were confused by the witness's corrections. Back to the training room!";
+            
+            document.getElementById('final-msg').innerText = msg;
+        }
+
+        window.onload = () => {
+            loadVoices();
+            setupPhase();
+        };
+    </script>
+</body>
+</html>
